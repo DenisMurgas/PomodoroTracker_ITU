@@ -20,6 +20,7 @@ public partial class TaskListViewModel(
     IStatisticsFacade statisticsFacade,
     IPomodoroTimerService timerService,
     INavigationService navigationService,
+    IAlertService alertService,
     TimeProvider timeProvider,
     IMessengerService messengerService)
     : ViewModelBase(messengerService), IRecipient<SessionFinishedMessage>
@@ -122,6 +123,17 @@ public partial class TaskListViewModel(
     [RelayCommand]
     private async Task DeleteTaskAsync(TaskRowModel row)
     {
+        bool confirmed = await alertService.ConfirmAsync(
+            "Odstrániť úlohu",
+            $"Naozaj chceš odstrániť úlohu „{row.Item.Name}“?",
+            "Áno",
+            "Nie");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
         if (timerService.CurrentTaskId == row.Item.Id)
         {
             await timerService.SetTaskAsync(null);

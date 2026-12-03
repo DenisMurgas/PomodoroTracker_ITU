@@ -163,20 +163,13 @@
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="8" />
                                 </Border.StrokeShape>
-                                <FlyoutBase.ContextFlyout>
-                                    <MenuFlyout>
-                                        <MenuFlyoutItem Text="Odstrániť"
-                                                        Command="{Binding DeleteTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
-                                                        CommandParameter="{Binding .}" />
-                                    </MenuFlyout>
-                                </FlyoutBase.ContextFlyout>
                                 <Border.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsLastWorked}" Value="True">
                                         <Setter Property="BackgroundColor" Value="{StaticResource AccentSoftColor}" />
                                     </DataTrigger>
                                 </Border.Triggers>
 
-                                <Grid ColumnDefinitions="Auto,*,100,82,Auto" ColumnSpacing="10">
+                                <Grid ColumnDefinitions="Auto,*,100,82,Auto,Auto" ColumnSpacing="10">
                                     <Border Grid.Column="0"
                                             WidthRequest="16"
                                             HeightRequest="16"
@@ -264,6 +257,28 @@
                                                 </DataTrigger>
                                             </Path.Triggers>
                                         </Path>
+                                    </Border>
+
+                                    <Border Grid.Column="5"
+                                            WidthRequest="30"
+                                            HeightRequest="30"
+                                            StrokeThickness="0"
+                                            VerticalOptions="Center"
+                                            BackgroundColor="Transparent">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding DeleteTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Image Source="trash.png"
+                                               WidthRequest="16"
+                                               HeightRequest="16">
+                                            <Image.Behaviors>
+                                                <toolkit:IconTintColorBehavior TintColor="{StaticResource TextSecondaryColor}" />
+                                            </Image.Behaviors>
+                                        </Image>
                                     </Border>
                                 </Grid>
                             </Border>

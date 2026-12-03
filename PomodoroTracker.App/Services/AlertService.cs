@@ -14,4 +14,15 @@ public class AlertService : IAlertService
 
         await page.DisplayAlertAsync(title, message, "OK");
     }
+
+    public async Task<bool> ConfirmAsync(string title, string message, string accept, string cancel)
+    {
+        Page? page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        if (page is null)
+        {
+            return false;
+        }
+
+        return await page.DisplayAlertAsync(title, message, accept, cancel);
+    }
 }
