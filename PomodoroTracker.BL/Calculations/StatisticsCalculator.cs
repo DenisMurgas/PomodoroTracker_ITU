@@ -84,6 +84,15 @@ public static class StatisticsCalculator
         return result;
     }
 
+    public static TimeSpan DailyAverage(IEnumerable<DayTotalModel> totals, DateOnly today)
+    {
+        List<DayTotalModel> pastDays = totals.Where(t => t.Day <= today).ToList();
+
+        return pastDays.Count == 0
+            ? TimeSpan.Zero
+            : SessionCalculations.Sum(pastDays.Select(t => t.WorkTime)) / pastDays.Count;
+    }
+
     private static (DateTime From, DateTime To) WeekRange(DateTime day)
     {
         int daysSinceMonday = ((int)day.DayOfWeek + 6) % 7;

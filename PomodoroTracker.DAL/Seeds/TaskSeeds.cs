@@ -7,59 +7,78 @@ namespace PomodoroTracker.DAL.Seeds;
 public static class TaskSeeds
 {
     private static readonly DateTime Today = DateTime.Today;
+    private static readonly DateTime Yesterday = Today.AddDays(-1);
 
     public static readonly TaskEntity CodeReview = new()
     {
-        Id = Guid.Parse("9831bc2f-a5d1-43e5-a627-6fb3f847a0e8"),
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d01"),
         Name = "Code review #42",
-        CreatedAt = Today.AddDays(-1),
-        ProjectId = ProjectSeeds.ClientWeb.Id
+        CreatedAt = Yesterday,
+        ProjectId = ProjectSeeds.Work.Id
     };
 
-    public static readonly TaskEntity ApiTests = new()
+    public static readonly TaskEntity LoginFix = new()
     {
-        Id = Guid.Parse("26736e19-9767-43ac-ba67-09b91b1c1b1b"),
-        Name = "Napísať testy API",
-        CreatedAt = Today.AddDays(-1),
-        ProjectId = ProjectSeeds.ClientWeb.Id
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d02"),
+        Name = "Oprava prihlasovania",
+        CreatedAt = Yesterday,
+        IsCompleted = true,
+        CompletedAt = Today.AddHours(9).AddMinutes(50),
+        ProjectId = ProjectSeeds.Work.Id
     };
 
-    public static readonly TaskEntity LoginRefactor = new()
+    public static readonly TaskEntity MeetingNotes = new()
     {
-        Id = Guid.Parse("511d8473-b45a-4eba-a499-66dd65a71aae"),
-        Name = "Refaktor prihlasovania",
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d03"),
+        Name = "Podklady na poradu",
+        CreatedAt = Today,
+        ProjectId = ProjectSeeds.Work.Id
+    };
+
+    public static readonly TaskEntity ItuReport = new()
+    {
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d04"),
+        Name = "Report 1. fázy ITU",
+        CreatedAt = Today.AddDays(-7),
+        IsCompleted = true,
+        CompletedAt = Yesterday.AddHours(13).AddMinutes(50),
+        ProjectId = ProjectSeeds.School.Id
+    };
+
+    public static readonly TaskEntity ItuDefense = new()
+    {
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d05"),
+        Name = "Príprava na obhajobu ITU",
+        CreatedAt = Yesterday,
+        ProjectId = ProjectSeeds.School.Id
+    };
+
+    public static readonly TaskEntity IzuHomework = new()
+    {
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d06"),
+        Name = "Domáca úloha IZU",
+        CreatedAt = Today,
+        ProjectId = ProjectSeeds.School.Id
+    };
+
+    public static readonly TaskEntity DatabaseDesign = new()
+    {
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d07"),
+        Name = "Návrh databázy",
         CreatedAt = Today.AddDays(-3),
         IsCompleted = true,
-        CompletedAt = Today.AddHours(10).AddMinutes(30),
-        ProjectId = ProjectSeeds.ClientWeb.Id
+        CompletedAt = Yesterday.AddHours(10).AddMinutes(20),
+        ProjectId = ProjectSeeds.Project.Id
     };
 
-    public static readonly TaskEntity Wireframes = new()
+    public static readonly TaskEntity StatisticsScreen = new()
     {
-        Id = Guid.Parse("0ec69b71-2bf0-4e10-82e5-de4dafc36f27"),
-        Name = "Wireframy obrazoviek",
-        CreatedAt = Today.AddDays(-2),
-        ProjectId = ProjectSeeds.SchoolItu.Id
-    };
-
-    public static readonly TaskEntity EntityDiagram = new()
-    {
-        Id = Guid.Parse("8b70b437-b869-4246-8221-67a4f872cc77"),
-        Name = "Diagram entít",
-        CreatedAt = Today.AddDays(-2),
-        IsCompleted = true,
-        CompletedAt = Today.AddHours(13).AddMinutes(20),
-        ProjectId = ProjectSeeds.SchoolItu.Id
-    };
-
-    public static readonly TaskEntity GuitarScales = new()
-    {
-        Id = Guid.Parse("9aba2030-dcb3-42e4-8d84-5d4af222d58d"),
-        Name = "Stupnice a akordy",
-        CreatedAt = Today.AddDays(-5),
-        ProjectId = ProjectSeeds.Guitar.Id
+        Id = Guid.Parse("7c2a4d63-9e5f-4b8c-8d32-4f6a8b0c2d08"),
+        Name = "Obrazovka štatistík",
+        CreatedAt = Today.AddDays(-3),
+        ProjectId = ProjectSeeds.Project.Id
     };
 
     public static IReadOnlyList<TaskEntity> All =>
-        [CodeReview, ApiTests, LoginRefactor, Wireframes, EntityDiagram, GuitarScales];
+        [CodeReview, LoginFix, MeetingNotes, ItuReport, ItuDefense, IzuHomework, DatabaseDesign, StatisticsScreen];
 }

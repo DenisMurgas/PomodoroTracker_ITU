@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using PomodoroTracker.App.Messages;
 using PomodoroTracker.App.Models;
@@ -24,9 +25,20 @@ public partial class StatisticsViewModel(
     private const int DefaultStartHour = 8;
     private const int DefaultEndHour = 17;
     private const int TickCount = 4;
+    private const int MonthAxisSteps = 3;
 
     private static readonly string[] DayLabels = ["Po", "Ut", "St", "Št", "Pi", "So", "Ne"];
+    private static readonly string[] MonthNames =
+        ["Január", "Február", "Marec", "Apríl", "Máj", "Jún", "Júl", "August", "September", "Október", "November", "December"];
     private static readonly CultureInfo SlovakCulture = CultureInfo.GetCultureInfo("sk-SK");
+
+    [ObservableProperty]
+    public partial bool IsMonthView { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MonthTitle))]
+    [NotifyCanExecuteChangedFor(nameof(NextMonthCommand))]
+    public partial DateTime SelectedMonth { get; set; }
 
     [ObservableProperty]
     public partial StatisticsSummaryModel Summary { get; set; } = new(TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero, 0, 0);
@@ -55,6 +67,23 @@ public partial class StatisticsViewModel(
     [ObservableProperty]
     public partial TimeSpan WeekTotal { get; set; }
 
+    [ObservableProperty]
+    public partial IReadOnlyList<MonthDayModel> MonthDays { get; set; } = [];
+
+    [ObservableProperty]
+    public partial TimeSpan MonthAverage { get; set; }
+
+    [ObservableProperty]
+    public partial string MonthAxisTopText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthAxisMiddleText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthAxisBottomText { get; set; } = string.Empty;
+
+    public string MonthTitle => $"{MonthNames[SelectedMonth.Month - 1]} {SelectedMonth.Year}";
+
     protected override async Task LoadDataAsync()
     {
         await base.LoadDataAsync();
@@ -68,7 +97,54 @@ public partial class StatisticsViewModel(
         await ReloadAsync();
     }
 
-    private async Task ReloadAsync()
+    [RelayCommand]
+    private Task ShowDayWeekAsync()
+    {
+        IsMonthView = false;
+        return ReloadAsync();
+    }
+
+    [RelayCommand]
+    private Task ShowMonthAsync()
+    {
+        IsMonthView = true;
+        SelectedMonth = CurrentMonth();
+        return ReloadAsync();
+    }
+
+    [RelayCommand]
+    private Task PreviousMonthAsync()
+    {
+        SelectedMonth = SelectedMonth.AddMonths(-1);
+        return ReloadAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanShowNextMonth))]
+    private Task NextMonthAsync()
+    {
+        SelectedMonth = SelectedMonth.AddMonths(1);
+        return ReloadAsync();
+    }
+
+    private bool CanShowNextMonth() => SelectedMonth < CurrentMonth();
+
+    private DateTime CurrentMonth()
+        => StatisticsCalculator.GetRange(StatisticsPeriod.Month, timeProvider.GetLocalNow().DateTime).From;
+
+    private Task ReloadAsync()
+        => IsMonthView ? ReloadMonthAsync() : ReloadDayAndWeekAsync();
+
+    private async Task ReloadMonthAsync()
+    {
+        (DateTime from, DateTime to) = StatisticsCalculator.GetRange(StatisticsPeriod.Month, SelectedMonth);
+        IReadOnlyList<DayTotalModel> totals = await statisticsFacade.GetDailyTotalsAsync(from, to);
+
+        Summary = await statisticsFacade.GetSummaryAsync(from, to);
+        MonthAverage = StatisticsCalculator.DailyAverage(totals, DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
+        BuildMonth(totals);
+    }
+
+    private async Task ReloadDayAndWeekAsync()
     {
         DateTime now = timeProvider.GetLocalNow().DateTime;
         (DateTime dayFrom, DateTime dayTo) = StatisticsCalculator.GetRange(StatisticsPeriod.Day, now);
@@ -160,6 +236,20 @@ public partial class StatisticsViewModel(
                 max > TimeSpan.Zero ? t.WorkTime / max : 0,
                 t.Day == today,
                 t.Day == today ? t.WorkTime.TotalHours.ToString("0.0", SlovakCulture) + " h" : string.Empty))
+            .ToList();
+    }
+
+    private void BuildMonth(IReadOnlyList<DayTotalModel> totals)
+    {
+        double maxHours = totals.Count == 0 ? 0 : totals.Max(t => t.WorkTime.TotalHours);
+        int step = Math.Max(1, (int)Math.Ceiling(maxHours / MonthAxisSteps));
+        double axisHours = step * MonthAxisSteps;
+
+        MonthAxisTopText = $"{step * MonthAxisSteps} h";
+        MonthAxisMiddleText = $"{step * (MonthAxisSteps - 1)} h";
+        MonthAxisBottomText = $"{step} h";
+        MonthDays = totals
+            .Select(t => new MonthDayModel(t.Day.Day.ToString(CultureInfo.InvariantCulture), t.WorkTime.TotalHours / axisHours))
             .ToList();
     }
 }

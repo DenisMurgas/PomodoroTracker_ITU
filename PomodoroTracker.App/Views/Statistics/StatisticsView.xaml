@@ -5,11 +5,69 @@
                        xmlns:vm="clr-namespace:PomodoroTracker.App.ViewModels"
                        xmlns:models="clr-namespace:PomodoroTracker.App.Models"
                        xmlns:controls="clr-namespace:PomodoroTracker.App.Controls"
+                       xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
                        x:Class="PomodoroTracker.App.Views.Statistics.StatisticsView"
                        x:DataType="vm:StatisticsViewModel"
                        Title="Štatistiky">
 
     <views:ContentPageBase.Resources>
+        <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+
+        <Style x:Key="PeriodSegmentStyle" TargetType="Border">
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="7" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PeriodLabelStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{StaticResource TextSecondaryColor}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="DayWeekLabelStyle" TargetType="Label" BasedOn="{StaticResource PeriodLabelStyle}">
+            <Style.Triggers>
+                <DataTrigger TargetType="Label" Binding="{Binding IsMonthView}" Value="False">
+                    <Setter Property="FontFamily" Value="InterSemiBold" />
+                    <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AxisLabelStyle" TargetType="Label" BasedOn="{StaticResource TinyLabelStyle}">
+            <Setter Property="HorizontalOptions" Value="End" />
+            <Setter Property="VerticalOptions" Value="Start" />
+            <Setter Property="TranslationY" Value="-7" />
+        </Style>
+
+        <Style x:Key="GridLineStyle" TargetType="BoxView">
+            <Setter Property="HeightRequest" Value="1" />
+            <Setter Property="VerticalOptions" Value="Start" />
+            <Setter Property="Color" Value="{StaticResource SurfaceColor}" />
+        </Style>
+
+        <Style x:Key="MonthNavButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="WidthRequest" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="0.4" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+
         <Style x:Key="SummaryTileStyle" TargetType="Border">
             <Setter Property="HeightRequest" Value="46" />
             <Setter Property="Padding" Value="10,0" />
@@ -56,27 +114,39 @@
                     <RoundRectangle CornerRadius="9" />
                 </Border.StrokeShape>
                 <HorizontalStackLayout Spacing="0">
-                    <Border Padding="12,0"
-                            StrokeThickness="0"
-                            BackgroundColor="{StaticResource BackgroundSecondaryColor}">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="7" />
-                        </Border.StrokeShape>
-                        <Label FontSize="12" VerticalOptions="Center">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="Deň" FontFamily="InterSemiBold" />
-                                    <Span Text="  +  " FontFamily="InterMedium" TextColor="{StaticResource TextSecondaryColor}" />
-                                    <Span Text="Týždeň" FontFamily="InterSemiBold" />
-                                </FormattedString>
-                            </Label.FormattedText>
+                    <Border Style="{StaticResource PeriodSegmentStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowDayWeekCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsMonthView}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource BackgroundSecondaryColor}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <HorizontalStackLayout Spacing="7">
+                            <Label Text="Deň" Style="{StaticResource DayWeekLabelStyle}" />
+                            <Label Text="+" FontFamily="InterMedium" Style="{StaticResource PeriodLabelStyle}" />
+                            <Label Text="Týždeň" Style="{StaticResource DayWeekLabelStyle}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border Style="{StaticResource PeriodSegmentStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowMonthCommand}" />
+                        </Border.GestureRecognizers>
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsMonthView}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource BackgroundSecondaryColor}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Label Text="Mesiac" Style="{StaticResource PeriodLabelStyle}">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsMonthView}" Value="True">
+                                    <Setter Property="FontFamily" Value="InterSemiBold" />
+                                    <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
+                                </DataTrigger>
+                            </Label.Triggers>
                         </Label>
                     </Border>
-                    <Label Text="Mesiac"
-                           FontSize="12"
-                           Padding="14,0"
-                           TextColor="{StaticResource TextSecondaryColor}"
-                           VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
 
@@ -114,7 +184,10 @@
             </Border>
         </Grid>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="11">
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="11"
+              IsVisible="{Binding IsMonthView, Converter={StaticResource InvertedBoolConverter}}">
 
             <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="11">
 
@@ -245,6 +318,95 @@
                     </Grid>
                 </Grid>
             </Border>
+        </Grid>
+
+        <Grid Grid.Row="1"
+              RowDefinitions="*,Auto"
+              RowSpacing="11"
+              IsVisible="{Binding IsMonthView}">
+
+            <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="Práca podľa dní" Style="{StaticResource CardTitleLabelStyle}" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Summary.WorkTime, Converter={StaticResource TimeSpanToDurationConverter}}"
+                               Style="{StaticResource TinyLabelStyle}"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Grid.Row="1" Text="Hodiny práce za deň" Style="{StaticResource TinyLabelStyle}" />
+
+                    <Grid Grid.Row="2"
+                          Margin="0,7,0,0"
+                          RowDefinitions="*,*,*,16"
+                          ColumnDefinitions="Auto,*"
+                          ColumnSpacing="8">
+                        <Label Grid.Row="0" Grid.Column="0" Text="{Binding MonthAxisTopText}" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="{Binding MonthAxisMiddleText}" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="{Binding MonthAxisBottomText}" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="3" Grid.Column="0" Text="0 h" Style="{StaticResource AxisLabelStyle}" />
+
+                        <BoxView Grid.Row="0" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
+                        <BoxView Grid.Row="1" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
+                        <BoxView Grid.Row="2" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
+                        <BoxView Grid.Row="3" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
+
+                        <FlexLayout Grid.Row="0"
+                                    Grid.RowSpan="4"
+                                    Grid.Column="1"
+                                    BindableLayout.ItemsSource="{Binding MonthDays}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:MonthDayModel">
+                                    <Grid FlexLayout.Grow="1" FlexLayout.Basis="0" RowDefinitions="*,16">
+                                        <controls:BarView Grid.Row="0"
+                                                          Margin="3,0"
+                                                          Value="{Binding Ratio}"
+                                                          BarCornerRadius="3"
+                                                          IsVertical="True"
+                                                          BarColor="{StaticResource WorkColor}" />
+                                        <Label Grid.Row="1"
+                                               Text="{Binding Label}"
+                                               Style="{StaticResource TinyLabelStyle}"
+                                               LineBreakMode="NoWrap"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="End" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                    </Grid>
+
+                    <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Style="{StaticResource TinyLabelStyle}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Priemer " />
+                                    <Span Text="{Binding MonthAverage, Converter={StaticResource TimeSpanToDurationConverter}}" />
+                                    <Span Text=" / deň" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Grid.Column="1" Text="Deň mesiaca" Style="{StaticResource TinyLabelStyle}" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0"
+                        ImageSource="chevron_left.png"
+                        Command="{Binding PreviousMonthCommand}"
+                        Style="{StaticResource MonthNavButtonStyle}" />
+                <Label Grid.Column="1"
+                       Text="{Binding MonthTitle}"
+                       Style="{StaticResource StrongLabelStyle}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+                <Button Grid.Column="2"
+                        ImageSource="chevron_right.png"
+                        Command="{Binding NextMonthCommand}"
+                        Style="{StaticResource MonthNavButtonStyle}" />
+            </Grid>
         </Grid>
     </Grid>
 </views:ContentPageBase>
