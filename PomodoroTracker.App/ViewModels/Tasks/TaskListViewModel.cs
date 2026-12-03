@@ -46,6 +46,12 @@ public partial class TaskListViewModel(
     public partial TimeSpan TodayWorkTime { get; set; }
 
     [ObservableProperty]
+    public partial IReadOnlyList<TaskListModel> CompletedTasks { get; set; } = [];
+
+    [ObservableProperty]
+    public partial bool IsCompletedExpanded { get; set; }
+
+    [ObservableProperty]
     public partial bool HasCompletedTasks { get; set; }
 
     [ObservableProperty]
@@ -91,6 +97,9 @@ public partial class TaskListViewModel(
 
         ApplyFilter();
     }
+
+    [RelayCommand]
+    private void ToggleCompleted() => IsCompletedExpanded = !IsCompletedExpanded;
 
     [RelayCommand(CanExecute = nameof(CanAddTask))]
     private async Task AddTaskAsync()
@@ -227,9 +236,12 @@ public partial class TaskListViewModel(
             .Select(t => new TaskRowModel(t, t.Id == _lastWorkedTaskId))
             .ToList();
 
-        int completedCount = visible.Count(t => t.IsCompleted);
-        HasCompletedTasks = completedCount > 0;
-        CompletedCountText = FormatTaskCount(completedCount);
+        CompletedTasks = visible
+            .Where(t => t.IsCompleted)
+            .ToList();
+
+        HasCompletedTasks = CompletedTasks.Count > 0;
+        CompletedCountText = FormatTaskCount(CompletedTasks.Count);
     }
 
     private string PickProjectColor()

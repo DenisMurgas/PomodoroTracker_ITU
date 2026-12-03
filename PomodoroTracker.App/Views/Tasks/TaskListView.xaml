@@ -139,166 +139,247 @@
         <Border Grid.Row="1"
                 Style="{StaticResource CardStyle}"
                 Padding="6,4">
-            <Grid RowDefinitions="*,Auto">
-                <CollectionView Grid.Row="0"
-                                ItemsSource="{Binding Tasks}"
-                                SelectionMode="None">
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="2" />
-                    </CollectionView.ItemsLayout>
+            <ScrollView>
+                <VerticalStackLayout Spacing="2">
+                    <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Tasks}">
+                        <BindableLayout.EmptyView>
+                            <Label Text="Žiadne rozpracované úlohy"
+                                   Style="{StaticResource SmallLabelStyle}"
+                                   Margin="0,16"
+                                   HorizontalOptions="Center" />
+                        </BindableLayout.EmptyView>
 
-                    <CollectionView.EmptyView>
-                        <Label Text="Žiadne rozpracované úlohy"
-                               Style="{StaticResource SmallLabelStyle}"
-                               HorizontalOptions="Center"
-                               VerticalOptions="Center" />
-                    </CollectionView.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:TaskRowModel">
+                                <Border Padding="6,0"
+                                        HeightRequest="46"
+                                        StrokeThickness="0"
+                                        BackgroundColor="Transparent">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8" />
+                                    </Border.StrokeShape>
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsLastWorked}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource AccentSoftColor}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
 
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="models:TaskRowModel">
-                            <Border Padding="6,0"
-                                    HeightRequest="46"
-                                    StrokeThickness="0"
-                                    BackgroundColor="Transparent">
-                                <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="8" />
-                                </Border.StrokeShape>
-                                <Border.Triggers>
-                                    <DataTrigger TargetType="Border" Binding="{Binding IsLastWorked}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource AccentSoftColor}" />
+                                    <Grid ColumnDefinitions="Auto,*,100,82,Auto,Auto" ColumnSpacing="10">
+                                        <Border Grid.Column="0"
+                                                WidthRequest="16"
+                                                HeightRequest="16"
+                                                StrokeThickness="1.5"
+                                                Stroke="{StaticResource TextSecondaryColor}"
+                                                BackgroundColor="{StaticResource SurfaceColor}"
+                                                VerticalOptions="Center">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="3" />
+                                            </Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding CompleteTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                        </Border>
+
+                                        <HorizontalStackLayout Grid.Column="1"
+                                                               Spacing="8"
+                                                               VerticalOptions="Center">
+                                            <Label Text="{Binding Item.Name}"
+                                                   Style="{StaticResource TaskLabelStyle}"
+                                                   LineBreakMode="TailTruncation"
+                                                   VerticalOptions="Center" />
+                                            <Label Text="naposledy"
+                                                   FontFamily="InterSemiBold"
+                                                   FontSize="11"
+                                                   TextColor="{StaticResource AccentColor}"
+                                                   VerticalOptions="Center"
+                                                   IsVisible="{Binding IsLastWorked}" />
+                                        </HorizontalStackLayout>
+
+                                        <Border Grid.Column="2"
+                                                Padding="8,3"
+                                                StrokeThickness="0"
+                                                VerticalOptions="Center"
+                                                BackgroundColor="{Binding Item.ProjectColor, Converter={StaticResource HexToSoftColorConverter}}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="10" />
+                                            </Border.StrokeShape>
+                                            <Label Text="{Binding Item.ProjectName}"
+                                                   FontFamily="InterMedium"
+                                                   FontSize="12"
+                                                   LineBreakMode="TailTruncation"
+                                                   HorizontalOptions="Center"
+                                                   TextColor="{Binding Item.ProjectColor, Converter={StaticResource HexToColorConverter}}" />
+                                        </Border>
+
+                                        <Label Grid.Column="3"
+                                               Text="{Binding Item.TrackedTime, Converter={StaticResource TimeSpanToDurationConverter}}"
+                                               HorizontalOptions="End"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Item.WorkBlockCount}" Value="0">
+                                                    <Setter Property="TextColor" Value="{StaticResource TextSecondaryColor}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+
+                                        <Border Grid.Column="4"
+                                                WidthRequest="34"
+                                                HeightRequest="34"
+                                                StrokeThickness="0"
+                                                VerticalOptions="Center"
+                                                BackgroundColor="{StaticResource AccentSoftColor}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="17" />
+                                            </Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding StartTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsLastWorked}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource AccentColor}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Path Data="M 0,0 L 9,5.5 L 0,11 Z"
+                                                  Fill="{StaticResource AccentColor}"
+                                                  Margin="2,0,0,0"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center">
+                                                <Path.Triggers>
+                                                    <DataTrigger TargetType="Path" Binding="{Binding IsLastWorked}" Value="True">
+                                                        <Setter Property="Fill" Value="{StaticResource TextOnDarkColor}" />
+                                                    </DataTrigger>
+                                                </Path.Triggers>
+                                            </Path>
+                                        </Border>
+
+                                        <Border Grid.Column="5"
+                                                WidthRequest="30"
+                                                HeightRequest="30"
+                                                StrokeThickness="0"
+                                                VerticalOptions="Center"
+                                                BackgroundColor="Transparent">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="8" />
+                                            </Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding DeleteTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Image Source="trash.png"
+                                                   WidthRequest="16"
+                                                   HeightRequest="16">
+                                                <Image.Behaviors>
+                                                    <toolkit:IconTintColorBehavior TintColor="{StaticResource TextSecondaryColor}" />
+                                                </Image.Behaviors>
+                                            </Image>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Border Padding="6,10"
+                            StrokeThickness="0"
+                            BackgroundColor="Transparent"
+                            IsVisible="{Binding HasCompletedTasks}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleCompletedCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8">
+                            <Image Source="chevron_right.png"
+                                   WidthRequest="12"
+                                   HeightRequest="12"
+                                   VerticalOptions="Center">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{StaticResource TextNavigationColor}" />
+                                </Image.Behaviors>
+                                <Image.Triggers>
+                                    <DataTrigger TargetType="Image" Binding="{Binding IsCompletedExpanded}" Value="True">
+                                        <Setter Property="Rotation" Value="90" />
                                     </DataTrigger>
-                                </Border.Triggers>
+                                </Image.Triggers>
+                            </Image>
+                            <Label FontFamily="InterSemiBold"
+                                   TextColor="{StaticResource TextNavigationColor}"
+                                   VerticalOptions="Center">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Hotové · " />
+                                        <Span Text="{Binding CompletedCountText}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </HorizontalStackLayout>
+                    </Border>
 
-                                <Grid ColumnDefinitions="Auto,*,100,82,Auto,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="2"
+                                         BindableLayout.ItemsSource="{Binding CompletedTasks}"
+                                         IsVisible="{Binding IsCompletedExpanded}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="m:TaskListModel">
+                                <Grid Padding="6,0"
+                                      HeightRequest="46"
+                                      ColumnDefinitions="Auto,*,100,82,34,30"
+                                      ColumnSpacing="10">
                                     <Border Grid.Column="0"
                                             WidthRequest="16"
                                             HeightRequest="16"
-                                            StrokeThickness="1.5"
-                                            Stroke="{StaticResource TextSecondaryColor}"
-                                            BackgroundColor="{StaticResource SurfaceColor}"
+                                            StrokeThickness="0"
+                                            BackgroundColor="{StaticResource CheckboxColor}"
                                             VerticalOptions="Center">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="3" />
                                         </Border.StrokeShape>
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding CompleteTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
-                                                                  CommandParameter="{Binding .}" />
-                                        </Border.GestureRecognizers>
+                                        <Path Data="M 1.5,5 L 4.5,8 L 10.5,2"
+                                              WidthRequest="12"
+                                              HeightRequest="10"
+                                              Stroke="{StaticResource TextOnDarkColor}"
+                                              StrokeThickness="2"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center" />
                                     </Border>
 
-                                    <HorizontalStackLayout Grid.Column="1"
-                                                           Spacing="8"
-                                                           VerticalOptions="Center">
-                                        <Label Text="{Binding Item.Name}"
-                                               Style="{StaticResource TaskLabelStyle}"
-                                               LineBreakMode="TailTruncation"
-                                               VerticalOptions="Center" />
-                                        <Label Text="naposledy"
-                                               FontFamily="InterSemiBold"
-                                               FontSize="11"
-                                               TextColor="{StaticResource AccentColor}"
-                                               VerticalOptions="Center"
-                                               IsVisible="{Binding IsLastWorked}" />
-                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Name}"
+                                           Style="{StaticResource TaskLabelStyle}"
+                                           TextColor="{StaticResource TextSecondaryColor}"
+                                           TextDecorations="Strikethrough"
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center" />
 
                                     <Border Grid.Column="2"
                                             Padding="8,3"
                                             StrokeThickness="0"
+                                            Opacity="0.7"
                                             VerticalOptions="Center"
-                                            BackgroundColor="{Binding Item.ProjectColor, Converter={StaticResource HexToSoftColorConverter}}">
+                                            BackgroundColor="{Binding ProjectColor, Converter={StaticResource HexToSoftColorConverter}}">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="10" />
                                         </Border.StrokeShape>
-                                        <Label Text="{Binding Item.ProjectName}"
+                                        <Label Text="{Binding ProjectName}"
                                                FontFamily="InterMedium"
                                                FontSize="12"
                                                LineBreakMode="TailTruncation"
                                                HorizontalOptions="Center"
-                                               TextColor="{Binding Item.ProjectColor, Converter={StaticResource HexToColorConverter}}" />
+                                               TextColor="{Binding ProjectColor, Converter={StaticResource HexToColorConverter}}" />
                                     </Border>
 
                                     <Label Grid.Column="3"
-                                           Text="{Binding Item.TrackedTime, Converter={StaticResource TimeSpanToDurationConverter}}"
+                                           Text="{Binding TrackedTime, Converter={StaticResource TimeSpanToDurationConverter}}"
+                                           TextColor="{StaticResource TextSecondaryColor}"
                                            HorizontalOptions="End"
-                                           VerticalOptions="Center">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding Item.WorkBlockCount}" Value="0">
-                                                <Setter Property="TextColor" Value="{StaticResource TextSecondaryColor}" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-
-                                    <Border Grid.Column="4"
-                                            WidthRequest="34"
-                                            HeightRequest="34"
-                                            StrokeThickness="0"
-                                            VerticalOptions="Center"
-                                            BackgroundColor="{StaticResource AccentSoftColor}">
-                                        <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="17" />
-                                        </Border.StrokeShape>
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding StartTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
-                                                                  CommandParameter="{Binding .}" />
-                                        </Border.GestureRecognizers>
-                                        <Border.Triggers>
-                                            <DataTrigger TargetType="Border" Binding="{Binding IsLastWorked}" Value="True">
-                                                <Setter Property="BackgroundColor" Value="{StaticResource AccentColor}" />
-                                            </DataTrigger>
-                                        </Border.Triggers>
-                                        <Path Data="M 0,0 L 9,5.5 L 0,11 Z"
-                                              Fill="{StaticResource AccentColor}"
-                                              Margin="2,0,0,0"
-                                              HorizontalOptions="Center"
-                                              VerticalOptions="Center">
-                                            <Path.Triggers>
-                                                <DataTrigger TargetType="Path" Binding="{Binding IsLastWorked}" Value="True">
-                                                    <Setter Property="Fill" Value="{StaticResource TextOnDarkColor}" />
-                                                </DataTrigger>
-                                            </Path.Triggers>
-                                        </Path>
-                                    </Border>
-
-                                    <Border Grid.Column="5"
-                                            WidthRequest="30"
-                                            HeightRequest="30"
-                                            StrokeThickness="0"
-                                            VerticalOptions="Center"
-                                            BackgroundColor="Transparent">
-                                        <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="8" />
-                                        </Border.StrokeShape>
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding DeleteTaskCommand, Source={RelativeSource AncestorType={x:Type vm:TaskListViewModel}}, x:DataType=vm:TaskListViewModel}"
-                                                                  CommandParameter="{Binding .}" />
-                                        </Border.GestureRecognizers>
-                                        <Image Source="trash.png"
-                                               WidthRequest="16"
-                                               HeightRequest="16">
-                                            <Image.Behaviors>
-                                                <toolkit:IconTintColorBehavior TintColor="{StaticResource TextSecondaryColor}" />
-                                            </Image.Behaviors>
-                                        </Image>
-                                    </Border>
+                                           VerticalOptions="Center" />
                                 </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-
-                <Label Grid.Row="1"
-                       Margin="6,10"
-                       FontFamily="InterSemiBold"
-                       TextColor="{StaticResource TextNavigationColor}"
-                       IsVisible="{Binding HasCompletedTasks}">
-                    <Label.FormattedText>
-                        <FormattedString>
-                            <Span Text="Hotové · " />
-                            <Span Text="{Binding CompletedCountText}" />
-                        </FormattedString>
-                    </Label.FormattedText>
-                </Label>
-            </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
         </Border>
 
         <Grid Grid.Row="2" ColumnDefinitions="*,160,Auto" ColumnSpacing="6">
