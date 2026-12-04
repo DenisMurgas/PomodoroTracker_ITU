@@ -13,5 +13,6 @@ public class TimerProfileEntityMapper : IEntityMapper<TimerProfileEntity>
         existingEntity.ShortBreakDuration = newEntity.ShortBreakDuration;
         existingEntity.LongBreakDuration = newEntity.LongBreakDuration;
         existingEntity.LongBreakInterval = newEntity.LongBreakInterval;
+        existingEntity.IsCustom = newEntity.IsCustom;
     }
 }

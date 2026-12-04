@@ -15,4 +15,6 @@ public record TimerProfileEntity : IEntity
     public required TimeSpan LongBreakDuration { get; set; }
 
     public required int LongBreakInterval { get; set; }
+
+    public bool IsCustom { get; set; }
 }

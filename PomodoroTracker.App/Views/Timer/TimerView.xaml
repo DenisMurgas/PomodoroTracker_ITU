@@ -240,7 +240,7 @@
                                 <HorizontalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Profiles}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="models:TimerProfileOptionModel">
-                                            <Border Padding="10,0"
+                                            <Border Padding="8,0"
                                                     HeightRequest="28"
                                                     StrokeThickness="0"
                                                     BackgroundColor="Transparent">
@@ -270,6 +270,62 @@
                                     </BindableLayout.ItemTemplate>
                                 </HorizontalStackLayout>
                             </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*"
+                              ColumnSpacing="8"
+                              IsVisible="{Binding IsCustomProfileSelected}">
+                            <Grid Grid.Row="0" Grid.Column="0" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                <Label Grid.Row="0" Text="Práca" Style="{StaticResource TinyLabelStyle}" />
+                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Entry Grid.Column="0"
+                                           Style="{StaticResource EntryStyle}"
+                                           Keyboard="Numeric"
+                                           MaxLength="3"
+                                           HorizontalTextAlignment="Center"
+                                           Text="{Binding CustomWorkMinutes}"
+                                           ReturnCommand="{Binding ApplyCustomTimesCommand}">
+                                        <Entry.Behaviors>
+                                            <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding ApplyCustomTimesCommand}" />
+                                        </Entry.Behaviors>
+                                    </Entry>
+                                    <Label Grid.Column="1" Text="min" Style="{StaticResource SmallLabelStyle}" VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
+                            <Grid Grid.Row="0" Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                <Label Grid.Row="0" Text="Prestávka" Style="{StaticResource TinyLabelStyle}" />
+                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Entry Grid.Column="0"
+                                           Style="{StaticResource EntryStyle}"
+                                           Keyboard="Numeric"
+                                           MaxLength="3"
+                                           HorizontalTextAlignment="Center"
+                                           Text="{Binding CustomShortBreakMinutes}"
+                                           ReturnCommand="{Binding ApplyCustomTimesCommand}">
+                                        <Entry.Behaviors>
+                                            <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding ApplyCustomTimesCommand}" />
+                                        </Entry.Behaviors>
+                                    </Entry>
+                                    <Label Grid.Column="1" Text="min" Style="{StaticResource SmallLabelStyle}" VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
+                            <Grid Grid.Row="0" Grid.Column="2" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                <Label Grid.Row="0" Text="Dlhá prestávka" Style="{StaticResource TinyLabelStyle}" />
+                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Entry Grid.Column="0"
+                                           Style="{StaticResource EntryStyle}"
+                                           Keyboard="Numeric"
+                                           MaxLength="3"
+                                           HorizontalTextAlignment="Center"
+                                           Text="{Binding CustomLongBreakMinutes}"
+                                           ReturnCommand="{Binding ApplyCustomTimesCommand}">
+                                        <Entry.Behaviors>
+                                            <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding ApplyCustomTimesCommand}" />
+                                        </Entry.Behaviors>
+                                    </Entry>
+                                    <Label Grid.Column="1" Text="min" Style="{StaticResource SmallLabelStyle}" VerticalOptions="Center" />
+                                </Grid>
+                            </Grid>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,120" ColumnSpacing="8">
