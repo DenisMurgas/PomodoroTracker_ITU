@@ -27,7 +27,7 @@ public partial class App : Application
     {
         AppShell shell = _serviceProvider.GetRequiredService<AppShell>();
 
-        return new Window(shell)
+        Window window = new(shell)
         {
             Title = WindowTitle,
             Width = WindowWidth,
@@ -43,12 +43,17 @@ public partial class App : Application
                 ForegroundColor = GetColor("TextPrimaryColor")
             }
         };
+
+        window.Destroying += (_, _) => _serviceProvider.GetRequiredService<INotificationService>().Stop();
+
+        return window;
     }
 
     protected override async void OnStart()
     {
         base.OnStart();
 
+        _serviceProvider.GetRequiredService<INotificationService>().Start();
         await _serviceProvider.GetRequiredService<ITimerMessageBridge>().StartAsync();
     }
 
