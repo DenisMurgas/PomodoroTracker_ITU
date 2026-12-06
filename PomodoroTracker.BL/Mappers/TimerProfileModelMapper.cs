@@ -20,7 +20,8 @@ public class TimerProfileModelMapper : ModelMapperBase<TimerProfileEntity, Timer
                 WorkDuration = entity.WorkDuration,
                 ShortBreakDuration = entity.ShortBreakDuration,
                 LongBreakDuration = entity.LongBreakDuration,
-                LongBreakInterval = entity.LongBreakInterval
+                LongBreakInterval = entity.LongBreakInterval,
+                IsCustom = entity.IsCustom
             };
 
     public override TimerProfileEntity MapToEntity(TimerProfileModel model)
@@ -31,6 +32,7 @@ public class TimerProfileModelMapper : ModelMapperBase<TimerProfileEntity, Timer
             WorkDuration = model.WorkDuration,
             ShortBreakDuration = model.ShortBreakDuration,
             LongBreakDuration = model.LongBreakDuration,
-            LongBreakInterval = model.LongBreakInterval
+            LongBreakInterval = model.LongBreakInterval,
+            IsCustom = model.IsCustom
         };
 }

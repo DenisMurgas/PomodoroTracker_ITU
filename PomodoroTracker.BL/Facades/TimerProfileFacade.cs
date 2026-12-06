@@ -24,6 +24,6 @@ public class TimerProfileFacade(
             .ToListAsync()
             .ConfigureAwait(false);
 
-        return ModelMapper.MapToListModel(entities.OrderBy(p => p.WorkDuration)).ToList();
+        return ModelMapper.MapToListModel(entities.OrderBy(p => p.IsCustom).ThenBy(p => p.WorkDuration)).ToList();
     }
 }

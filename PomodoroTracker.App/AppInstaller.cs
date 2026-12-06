@@ -19,6 +19,7 @@ public static class AppInstaller
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IAlertService, AlertService>();
         services.AddSingleton<ITimerMessageBridge, TimerMessageBridge>();
+        services.AddSingleton<INotificationService, NotificationService>();
 
         services.AddViews();
         services.AddViewModels();

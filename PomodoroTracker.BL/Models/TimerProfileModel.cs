@@ -21,6 +21,9 @@ public partial class TimerProfileModel : ModelBase
     [ObservableProperty]
     public required partial int LongBreakInterval { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsCustom { get; set; }
+
     public static TimerProfileModel Empty => new()
     {
         Id = Guid.Empty,

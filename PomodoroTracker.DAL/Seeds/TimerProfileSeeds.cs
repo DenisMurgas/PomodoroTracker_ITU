@@ -36,5 +36,16 @@ public static class TimerProfileSeeds
         LongBreakInterval = 3
     };
 
-    public static IReadOnlyList<TimerProfileEntity> All => [Classic, Focus, DeepWork];
+    public static readonly TimerProfileEntity Custom = new()
+    {
+        Id = Guid.Parse("7a3c9e21-5b4d-4f8a-9c61-2e8b0d4f13a7"),
+        Name = "Vlastný",
+        WorkDuration = TimeSpan.FromMinutes(30),
+        ShortBreakDuration = TimeSpan.FromMinutes(5),
+        LongBreakDuration = TimeSpan.FromMinutes(15),
+        LongBreakInterval = 4,
+        IsCustom = true
+    };
+
+    public static IReadOnlyList<TimerProfileEntity> All => [Classic, Focus, DeepWork, Custom];
 }

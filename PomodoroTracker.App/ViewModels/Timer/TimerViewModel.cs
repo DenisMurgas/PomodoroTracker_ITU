@@ -20,6 +20,8 @@ public partial class TimerViewModel : ViewModelBase, IRecipient<TaskChangedMessa
 {
     private const int MinLongBreakInterval = 1;
     private const int MaxLongBreakInterval = 6;
+    private const int MinCustomMinutes = 1;
+    private const int MaxCustomMinutes = 180;
 
     private static readonly TimeSpan ExtendStep = TimeSpan.FromMinutes(5);
 
@@ -82,6 +84,17 @@ public partial class TimerViewModel : ViewModelBase, IRecipient<TaskChangedMessa
 
     [ObservableProperty]
     public partial bool NotificationsEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial string CustomWorkMinutes { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CustomShortBreakMinutes { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CustomLongBreakMinutes { get; set; } = string.Empty;
+
+    public bool IsCustomProfileSelected => _timerService.Profile?.IsCustom == true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TodayWorkTime), nameof(TodayBreakTime), nameof(TodayOverrunTime))]
@@ -231,6 +244,32 @@ public partial class TimerViewModel : ViewModelBase, IRecipient<TaskChangedMessa
         }
     }
 
+    [RelayCommand]
+    private async Task ApplyCustomTimesAsync()
+    {
+        TimerProfileModel? profile = _timerService.Profile;
+        if (profile is null || !profile.IsCustom)
+        {
+            return;
+        }
+
+        TimeSpan work = ParseMinutes(CustomWorkMinutes, profile.WorkDuration);
+        TimeSpan shortBreak = ParseMinutes(CustomShortBreakMinutes, profile.ShortBreakDuration);
+        TimeSpan longBreak = ParseMinutes(CustomLongBreakMinutes, profile.LongBreakDuration);
+
+        if (work == profile.WorkDuration && shortBreak == profile.ShortBreakDuration && longBreak == profile.LongBreakDuration)
+        {
+            UpdateCustomTimes();
+            return;
+        }
+
+        profile.WorkDuration = work;
+        profile.ShortBreakDuration = shortBreak;
+        profile.LongBreakDuration = longBreak;
+        await _timerProfileFacade.SaveAsync(profile);
+        await ReloadProfilesAsync();
+    }
+
     partial void OnLongBreakIndexChanged(int value)
     {
         if (!_isSyncing && value >= 0)
@@ -284,7 +323,8 @@ public partial class TimerViewModel : ViewModelBase, IRecipient<TaskChangedMessa
     private async Task ReloadProfilesAsync()
     {
         Profiles = (await _timerProfileFacade.GetAsync())
-            .OrderBy(p => p.WorkDuration)
+            .OrderBy(p => p.IsCustom)
+            .ThenBy(p => p.WorkDuration)
             .Select(p => new TimerProfileOptionModel(p))
             .ToList();
 
@@ -308,7 +348,31 @@ public partial class TimerViewModel : ViewModelBase, IRecipient<TaskChangedMessa
 
         int interval = _timerService.Profile?.LongBreakInterval ?? -1;
         Sync(() => LongBreakIndex = interval < MinLongBreakInterval ? -1 : Math.Min(interval, MaxLongBreakInterval) - MinLongBreakInterval);
+
+        OnPropertyChanged(nameof(IsCustomProfileSelected));
+        UpdateCustomTimes();
     }
+
+    private void UpdateCustomTimes()
+    {
+        TimerProfileModel? profile = _timerService.Profile;
+        if (profile is null || !profile.IsCustom)
+        {
+            return;
+        }
+
+        CustomWorkMinutes = FormatMinutes(profile.WorkDuration);
+        CustomShortBreakMinutes = FormatMinutes(profile.ShortBreakDuration);
+        CustomLongBreakMinutes = FormatMinutes(profile.LongBreakDuration);
+    }
+
+    private static string FormatMinutes(TimeSpan duration)
+        => ((int)duration.TotalMinutes).ToString();
+
+    private static TimeSpan ParseMinutes(string? text, TimeSpan fallback)
+        => int.TryParse(text?.Trim(), out int minutes)
+            ? TimeSpan.FromMinutes(Math.Clamp(minutes, MinCustomMinutes, MaxCustomMinutes))
+            : fallback;
 
     private async void OnTimerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
