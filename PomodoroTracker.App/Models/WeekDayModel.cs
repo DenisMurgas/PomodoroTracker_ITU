@@ -2,4 +2,4 @@
 
 namespace PomodoroTracker.App.Models;
 
-public record WeekDayModel(int Index, string Label, double Ratio, bool IsToday, string ValueText);
+public record WeekDayModel(int Index, DateOnly Day, string Label, double Ratio, bool IsSelected, string ValueText);

@@ -193,7 +193,13 @@
 
                 <Border Grid.Row="0" Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="Časová os dňa" Style="{StaticResource CardTitleLabelStyle}" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Časová os dňa" Style="{StaticResource CardTitleLabelStyle}" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding SelectedDayText}"
+                                   Style="{StaticResource TinyLabelStyle}"
+                                   VerticalOptions="Center" />
+                        </Grid>
 
                         <controls:TimelineBar HeightRequest="22"
                                               Segments="{Binding TimelineSegments}"
@@ -234,34 +240,45 @@
                     <Grid RowDefinitions="Auto,*" RowSpacing="12">
                         <Label Grid.Row="0" Text="Podľa projektov" Style="{StaticResource CardTitleLabelStyle}" />
 
-                        <ScrollView Grid.Row="1">
-                            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Projects}">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="models:ProjectStatRowModel">
-                                        <Grid ColumnDefinitions="80,*,74" ColumnSpacing="6" HeightRequest="16">
-                                            <Label Grid.Column="0"
-                                                   Text="{Binding Name}"
-                                                   FontSize="12"
-                                                   LineBreakMode="TailTruncation"
-                                                   VerticalOptions="Center" />
-                                            <controls:BarView Grid.Column="1"
-                                                              HeightRequest="8"
-                                                              VerticalOptions="Center"
-                                                              Value="{Binding Ratio}"
-                                                              BarCornerRadius="4"
-                                                              TrackColor="{StaticResource SurfaceColor}"
-                                                              BarColor="{Binding Color, Converter={StaticResource HexToColorConverter}}" />
-                                            <Label Grid.Column="2"
-                                                   Text="{Binding WorkTime, Converter={StaticResource TimeSpanToDurationConverter}}"
-                                                   FontFamily="InterBold"
-                                                   FontSize="12"
-                                                   HorizontalOptions="End"
-                                                   VerticalOptions="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                        </ScrollView>
+                        <Grid Grid.Row="1">
+                            <ScrollView x:Name="ProjectsScrollView" VerticalScrollBarVisibility="Never">
+                                <VerticalStackLayout Spacing="8"
+                                                     Padding="0,0,10,0"
+                                                     BindableLayout.ItemsSource="{Binding Projects}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:ProjectStatRowModel">
+                                            <Grid ColumnDefinitions="80,*,74" ColumnSpacing="6" HeightRequest="16">
+                                                <Label Grid.Column="0"
+                                                       Text="{Binding Name}"
+                                                       FontSize="12"
+                                                       LineBreakMode="TailTruncation"
+                                                       VerticalOptions="Center" />
+                                                <controls:BarView Grid.Column="1"
+                                                                  HeightRequest="8"
+                                                                  VerticalOptions="Center"
+                                                                  Value="{Binding Ratio}"
+                                                                  BarCornerRadius="4"
+                                                                  TrackColor="{StaticResource SurfaceColor}"
+                                                                  BarColor="{Binding Color, Converter={StaticResource HexToColorConverter}}" />
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding WorkTime, Converter={StaticResource TimeSpanToDurationConverter}}"
+                                                       FontFamily="InterBold"
+                                                       FontSize="12"
+                                                       HorizontalOptions="End"
+                                                       VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </ScrollView>
+
+                            <controls:ScrollIndicator WidthRequest="8"
+                                                      ThumbThickness="3"
+                                                      HorizontalOptions="End"
+                                                      Opacity="0.45"
+                                                      ThumbColor="{StaticResource AccentColor}"
+                                                      Target="{x:Reference ProjectsScrollView}" />
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>
@@ -285,7 +302,14 @@
                           BindableLayout.ItemsSource="{Binding WeekDays}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:WeekDayModel">
-                                <Grid Grid.Column="{Binding Index}" RowDefinitions="*,Auto" RowSpacing="8">
+                                <Grid Grid.Column="{Binding Index}"
+                                      RowDefinitions="*,Auto"
+                                      RowSpacing="8"
+                                      BackgroundColor="Transparent">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SelectDayCommand, Source={RelativeSource AncestorType={x:Type vm:StatisticsViewModel}}, x:DataType=vm:StatisticsViewModel}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Grid.GestureRecognizers>
                                     <controls:BarView Grid.Row="0"
                                                       WidthRequest="30"
                                                       HorizontalOptions="Center"
@@ -296,7 +320,7 @@
                                                       ValueTextColor="{StaticResource TextPrimaryColor}"
                                                       BarColor="{StaticResource WorkColor}">
                                         <controls:BarView.Triggers>
-                                            <DataTrigger TargetType="controls:BarView" Binding="{Binding IsToday}" Value="True">
+                                            <DataTrigger TargetType="controls:BarView" Binding="{Binding IsSelected}" Value="True">
                                                 <Setter Property="Opacity" Value="1" />
                                             </DataTrigger>
                                         </controls:BarView.Triggers>
@@ -306,7 +330,7 @@
                                            Style="{StaticResource TinyLabelStyle}"
                                            HorizontalOptions="Center">
                                         <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsToday}" Value="True">
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                                 <Setter Property="FontFamily" Value="InterBold" />
                                                 <Setter Property="TextColor" Value="{StaticResource TextPrimaryColor}" />
                                             </DataTrigger>
@@ -338,30 +362,32 @@
                     <Label Grid.Row="1" Text="Hodiny práce za deň" Style="{StaticResource TinyLabelStyle}" />
 
                     <Grid Grid.Row="2"
-                          Margin="0,7,0,0"
-                          RowDefinitions="*,*,*,16"
+                          RowDefinitions="16,*,*,*,16"
                           ColumnDefinitions="Auto,*"
                           ColumnSpacing="8">
-                        <Label Grid.Row="0" Grid.Column="0" Text="{Binding MonthAxisTopText}" Style="{StaticResource AxisLabelStyle}" />
-                        <Label Grid.Row="1" Grid.Column="0" Text="{Binding MonthAxisMiddleText}" Style="{StaticResource AxisLabelStyle}" />
-                        <Label Grid.Row="2" Grid.Column="0" Text="{Binding MonthAxisBottomText}" Style="{StaticResource AxisLabelStyle}" />
-                        <Label Grid.Row="3" Grid.Column="0" Text="0 h" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="{Binding MonthAxisTopText}" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="{Binding MonthAxisMiddleText}" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="3" Grid.Column="0" Text="{Binding MonthAxisBottomText}" Style="{StaticResource AxisLabelStyle}" />
+                        <Label Grid.Row="4" Grid.Column="0" Text="0 h" Style="{StaticResource AxisLabelStyle}" />
 
-                        <BoxView Grid.Row="0" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
                         <BoxView Grid.Row="1" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
                         <BoxView Grid.Row="2" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
                         <BoxView Grid.Row="3" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
+                        <BoxView Grid.Row="4" Grid.Column="1" Style="{StaticResource GridLineStyle}" />
 
                         <FlexLayout Grid.Row="0"
-                                    Grid.RowSpan="4"
+                                    Grid.RowSpan="5"
                                     Grid.Column="1"
                                     BindableLayout.ItemsSource="{Binding MonthDays}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:MonthDayModel">
                                     <Grid FlexLayout.Grow="1" FlexLayout.Basis="0" RowDefinitions="*,16">
                                         <controls:BarView Grid.Row="0"
-                                                          Margin="3,0"
                                                           Value="{Binding Ratio}"
+                                                          ValueText="{Binding ValueText}"
+                                                          ValueFontSize="9"
+                                                          ValueTextColor="{StaticResource TextPrimaryColor}"
+                                                          BarInset="3"
                                                           BarCornerRadius="3"
                                                           IsVertical="True"
                                                           BarColor="{StaticResource WorkColor}" />

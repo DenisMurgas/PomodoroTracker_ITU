@@ -27,6 +27,12 @@ public class BarView : GraphicsView, IDrawable
     public static readonly BindableProperty ValueTextColorProperty =
         BindableProperty.Create(nameof(ValueTextColor), typeof(Color), typeof(BarView), Colors.Black, propertyChanged: Redraw);
 
+    public static readonly BindableProperty ValueFontSizeProperty =
+        BindableProperty.Create(nameof(ValueFontSize), typeof(float), typeof(BarView), 11f, propertyChanged: Redraw);
+
+    public static readonly BindableProperty BarInsetProperty =
+        BindableProperty.Create(nameof(BarInset), typeof(float), typeof(BarView), 0f, propertyChanged: Redraw);
+
     public BarView()
     {
         Drawable = this;
@@ -75,11 +81,27 @@ public class BarView : GraphicsView, IDrawable
         set => SetValue(ValueTextColorProperty, value);
     }
 
+    public float ValueFontSize
+    {
+        get => (float)GetValue(ValueFontSizeProperty);
+        set => SetValue(ValueFontSizeProperty, value);
+    }
+
+    public float BarInset
+    {
+        get => (float)GetValue(BarInsetProperty);
+        set => SetValue(BarInsetProperty, value);
+    }
+
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
         float value = (float)Math.Clamp(Value, 0, 1);
         float textSpace = IsVertical && !string.IsNullOrEmpty(ValueText) ? ValueTextHeight : 0;
         RectF area = new(dirtyRect.X, dirtyRect.Y + textSpace, dirtyRect.Width, dirtyRect.Height - textSpace);
+        RectF textArea = area;
+        area = IsVertical
+            ? new RectF(area.X + BarInset, area.Y, Math.Max(0, area.Width - 2 * BarInset), area.Height)
+            : new RectF(area.X, area.Y + BarInset, area.Width, Math.Max(0, area.Height - 2 * BarInset));
 
         if (TrackColor.Alpha > 0)
         {
@@ -102,9 +124,9 @@ public class BarView : GraphicsView, IDrawable
         if (textSpace > 0)
         {
             canvas.FontColor = ValueTextColor;
-            canvas.FontSize = 11;
+            canvas.FontSize = ValueFontSize;
             canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
-            canvas.DrawString(ValueText, bar.X, bar.Y - ValueTextHeight, bar.Width, ValueTextHeight - 2,
+            canvas.DrawString(ValueText, textArea.X, bar.Y - ValueTextHeight, textArea.Width, ValueTextHeight - 2,
                 HorizontalAlignment.Center, VerticalAlignment.Bottom);
         }
     }

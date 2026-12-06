@@ -1,5 +1,10 @@
 // Autor: xmurgad00
 
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+using Microsoft.Maui.Controls.Shapes;
+using PomodoroTracker.App.Views.Popups;
+
 namespace PomodoroTracker.App.Services;
 
 public class AlertService : IAlertService
@@ -23,6 +28,14 @@ public class AlertService : IAlertService
             return false;
         }
 
-        return await page.DisplayAlertAsync(title, message, accept, cancel);
+        ConfirmPopup popup = new(title, message, accept, cancel);
+        await page.ShowPopupAsync(popup, new PopupOptions
+        {
+            Shape = new RoundRectangle { CornerRadius = 12, StrokeThickness = 0 },
+            Shadow = null,
+            PageOverlayColor = Color.FromRgba(27, 31, 36, 90)
+        });
+
+        return popup.IsConfirmed;
     }
 }

@@ -130,11 +130,11 @@ public partial class TaskListViewModel(
     }
 
     [RelayCommand]
-    private async Task DeleteTaskAsync(TaskRowModel row)
+    private async Task DeleteTaskAsync(TaskListModel task)
     {
         bool confirmed = await alertService.ConfirmAsync(
             "Odstrániť úlohu",
-            $"Naozaj chceš odstrániť úlohu „{row.Item.Name}“?",
+            $"Naozaj chceš odstrániť úlohu „{task.Name}“?",
             "Áno",
             "Nie");
 
@@ -143,16 +143,55 @@ public partial class TaskListViewModel(
             return;
         }
 
-        if (timerService.CurrentTaskId == row.Item.Id)
+        if (timerService.CurrentTaskId == task.Id)
         {
             await timerService.SetTaskAsync(null);
         }
 
-        await taskFacade.DeleteAsync(row.Item.Id);
+        await taskFacade.DeleteAsync(task.Id);
         await ReloadTasksAsync();
 
-        MessengerService.Send(new TaskChangedMessage { TaskId = row.Item.Id });
+        MessengerService.Send(new TaskChangedMessage { TaskId = task.Id });
     }
+
+    [RelayCommand(CanExecute = nameof(CanDeleteProject))]
+    private async Task DeleteProjectAsync(ProjectFilterModel? filter)
+    {
+        if (filter?.ProjectId is not Guid projectId)
+        {
+            return;
+        }
+
+        List<TaskListModel> projectTasks = _allTasks.Where(t => t.ProjectId == projectId).ToList();
+        string message = $"Naozaj chceš odstrániť kategóriu „{filter.Name}“?";
+        if (projectTasks.Count > 0)
+        {
+            message += $" Odstránia sa aj všetky jej úlohy ({projectTasks.Count}).";
+        }
+
+        bool confirmed = await alertService.ConfirmAsync("Odstrániť kategóriu", message, "Áno", "Nie");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        if (projectTasks.Any(t => t.Id == timerService.CurrentTaskId))
+        {
+            await timerService.SetTaskAsync(null);
+        }
+
+        await projectFacade.DeleteAsync(projectId);
+        await ReloadProjectsAsync();
+        await ReloadTasksAsync();
+
+        foreach (TaskListModel task in projectTasks)
+        {
+            MessengerService.Send(new TaskChangedMessage { TaskId = task.Id });
+        }
+    }
+
+    private bool CanDeleteProject(ProjectFilterModel? filter)
+        => filter?.ProjectId is not null;
 
     [RelayCommand]
     private async Task StartTaskAsync(TaskRowModel row)
