@@ -280,6 +280,9 @@
                                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
                                     <Entry Grid.Column="0"
                                            Style="{StaticResource EntryStyle}"
+                                           BackgroundColor="{StaticResource SurfaceColor}"
+                                           HeightRequest="40"
+                                           VerticalTextAlignment="Center"
                                            Keyboard="Numeric"
                                            MaxLength="3"
                                            HorizontalTextAlignment="Center"
@@ -297,6 +300,9 @@
                                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
                                     <Entry Grid.Column="0"
                                            Style="{StaticResource EntryStyle}"
+                                           BackgroundColor="{StaticResource SurfaceColor}"
+                                           HeightRequest="40"
+                                           VerticalTextAlignment="Center"
                                            Keyboard="Numeric"
                                            MaxLength="3"
                                            HorizontalTextAlignment="Center"
@@ -314,6 +320,9 @@
                                 <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
                                     <Entry Grid.Column="0"
                                            Style="{StaticResource EntryStyle}"
+                                           BackgroundColor="{StaticResource SurfaceColor}"
+                                           HeightRequest="40"
+                                           VerticalTextAlignment="Center"
                                            Keyboard="Numeric"
                                            MaxLength="3"
                                            HorizontalTextAlignment="Center"
